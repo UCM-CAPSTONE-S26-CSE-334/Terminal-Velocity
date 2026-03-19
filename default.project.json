@@ -16,10 +16,12 @@
     },
 
     "StarterPlayer": {
+      "$className": "StarterPlayer",
       "StarterPlayerScripts": {
-        "Client": {
-          "$path": "src/client"
-        }
+        "$path": "src/player"
+      },
+      "StarterCharacterScripts": {
+        "$path": "src/character"
       }
     },
 
