@@ -193,21 +193,17 @@ local function startGame()
 	-- BALL MOVEMENT
 	-- ==========================
 	local MAX_ACCEL = 30 -- Acceleration rate in studs/s²
-	local MAX_SPEED = 80 -- Speed cap in studs/s
+	local MAX_SPEED = 50 -- Speed cap in studs/s
 	local currentSpeed = 0
 
 	local function setupBallMovement(character)
 		local hrp = character:WaitForChild("HumanoidRootPart")
 
-		local attachment = Instance.new("Attachment")
-		attachment.Parent = hrp
-
-		local linearVelocity = Instance.new("LinearVelocity")
-		linearVelocity.Attachment0 = attachment
-		linearVelocity.MaxForce = 10000
-		linearVelocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
-		linearVelocity.RelativeTo = Enum.ActuatorRelativeTo.World
-		linearVelocity.Parent = hrp
+		local bodyVel = Instance.new("BodyVelocity")
+		bodyVel.MaxForce = Vector3.new(10000, 0, 10000) -- Y = 0 means gravity is free
+		bodyVel.Velocity = Vector3.zero
+		bodyVel.P = 1250
+		bodyVel.Parent = hrp
 
 		local moveConnection
 		moveConnection = RunService.Heartbeat:Connect(function(dt)
@@ -216,17 +212,14 @@ local function startGame()
 				return
 			end
 
-			-- Apply acceleration to current speed
 			currentSpeed = currentSpeed + (accelValue * MAX_ACCEL * dt)
 			currentSpeed = math.clamp(currentSpeed, -MAX_SPEED, MAX_SPEED)
 
-			-- Get camera forward direction projected onto the ground
-			local camLook = camera.CFrame.LookVector
-			local flatDirection = Vector3.new(camLook.X, 0, camLook.Z).Unit
+			local look = hrp.CFrame.LookVector
+			local flatDirection = Vector3.new(look.X, 0, look.Z).Unit
 
-			linearVelocity.VectorVelocity = flatDirection * currentSpeed
+			bodyVel.Velocity = flatDirection * currentSpeed
 
-			-- Update velocity display
 			velocityLabel.Text = string.format("%.1f studs/s", currentSpeed)
 		end)
 	end

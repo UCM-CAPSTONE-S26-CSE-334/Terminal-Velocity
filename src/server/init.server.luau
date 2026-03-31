@@ -9,7 +9,6 @@ local function turnPlayerIntoBall(player, character)
 	local hrp = character:WaitForChild("HumanoidRootPart")
 
     -- Remove normal movement abilities for the player
-    humanoid.WalkSpeed = 0
     humanoid.JumpPower = 0
     humanoid.JumpHeight = 0
 
@@ -22,7 +21,10 @@ local function turnPlayerIntoBall(player, character)
 	-- Loop through the character and remove everything except the HRP and Humanoid
 	for _, child in ipairs(character:GetChildren()) do
 		if child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
-			child:Destroy()
+			--child:Destroy()
+            -- Temporary Change so that I can see the Humanoid
+            child.Massless = true
+            child.CanCollide = false
 		elseif child:IsA("Accessory") or child:IsA("Clothing") or child:IsA("CharacterMesh") or child:IsA("ShirtGraphic") or child:IsA("FaceControls") then
 			child:Destroy()
 		end

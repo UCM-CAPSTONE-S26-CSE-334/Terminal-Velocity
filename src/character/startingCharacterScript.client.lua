@@ -10,8 +10,10 @@ local hrp = character:WaitForChild("HumanoidRootPart")
 local function cameraControl()
     camera.CameraType = Enum.CameraType.Scriptable
 
-    local offset = Vector3.new(0, 15, 10)
-    local smoothedPos = hrp.Position -- initialize to current position
+    -- Capture stable direction once, ignore HRP rotation from physics
+    local facingDir = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
+    local offset = Vector3.new(0, 10, 20)
+    local smoothedPos = hrp.Position
     local connection
 
     connection = RunService.RenderStepped:Connect(function(dt)
@@ -20,12 +22,12 @@ local function cameraControl()
             return
         end
 
-        -- Smoothly follow the player instead of snapping
-        local targetPos = hrp.Position + offset
-        local smoothing = 1 - math.exp(-10 * dt) -- adjustable: higher = snappier
+        -- Position camera behind using stable direction
+        local targetPos = hrp.Position - facingDir * offset.Z + Vector3.new(0, offset.Y, 0)
+        local smoothing = 1 - math.exp(-10 * dt)
         smoothedPos = smoothedPos:Lerp(targetPos, smoothing)
 
-        camera.CFrame = CFrame.new(smoothedPos, hrp.Position)
+        camera.CFrame = CFrame.new(smoothedPos, smoothedPos + facingDir)
     end)
 end
 
