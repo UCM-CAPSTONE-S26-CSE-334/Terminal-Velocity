@@ -30,26 +30,26 @@ local function turnPlayerIntoBall(player, character)
 
 	-- Grab the playerBall from ReplicatedStorage
 	local ballPart = ReplicatedStorage:FindFirstChild("playerBall")
+
+    -- Lower the character so the ball sits on the ground
+    local ballRadius = ballPart.Size.Y / 2
+    humanoid.HipHeight = ballRadius - (hrp.Size.Y / 2)
 		
 	if ballPart then
-		local playerBall = ballPart:Clone()
-		playerBall.Parent = character
-			
-		-- Move the ball to the HumanoidRootPart's exact position and rotation
-		playerBall.CFrame = hrp.CFrame
-			
-		-- Weld the ball to the HumanoidRootPart so it moves with the player
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = hrp
-		weld.Part1 = playerBall
-		weld.Parent = playerBall
-			
-		-- Optional physics tweaks to keep movement feeling normal
-		playerBall.Massless = true
-		playerBall.CanCollide = false -- The HRP handles collisions, preventing the ball from getting stuck
-	else
-		warn("Could not find 'playerBall' in ReplicatedStorage")
-	end
+        local playerBall = ballPart:Clone()
+        playerBall.Parent = character
+        playerBall.CFrame = hrp.CFrame
+        playerBall.Massless = true
+        playerBall.CanCollide = false
+    
+        -- Rigid weld, zero lag
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = hrp
+        weld.Part1 = playerBall
+        weld.Parent = playerBall
+    else
+        warn("Could not find 'playerBall' in ReplicatedStorage")
+    end
 
     -- Handle removing any player accessories after humanoid is dropped in
     character.ChildAdded:Connect(function(child)
