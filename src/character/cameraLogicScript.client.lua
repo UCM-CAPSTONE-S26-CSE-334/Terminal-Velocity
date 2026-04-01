@@ -6,7 +6,7 @@ local camera = workspace.CurrentCamera
 
 local hrp = character:WaitForChild("HumanoidRootPart")
 
--- Helper Function to remove player ability to move their camera on spawn
+-- Helper Function to Handle Camera Logic
 local function cameraControl()
     camera.CameraType = Enum.CameraType.Scriptable
 
@@ -16,6 +16,7 @@ local function cameraControl()
     local smoothedPos = hrp.Position
     local connection
 
+    -- Constantly Changing the Camera To Follow the Ball Smoothly
     connection = RunService.RenderStepped:Connect(function(dt)
         if not hrp or not hrp.Parent then
             connection:Disconnect()

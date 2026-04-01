@@ -6,9 +6,10 @@ local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local PlayerModule = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"))
+local uiCreation = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("uiCreation"))
 local camera = workspace.CurrentCamera
 
--- Grab UI elements
+-- Grab UI elements That I made Manually
 local playScreenGui = playerGui:WaitForChild("playScreenGui")
 local playScreenFrame = playScreenGui:WaitForChild("playScreenFrame")
 local totalProgressFrame = playScreenFrame:WaitForChild("totalProgressFrame")
@@ -16,6 +17,11 @@ local currentProgressFrame = playScreenFrame:WaitForChild("currentProgressFrame"
 local playButton = playScreenFrame:WaitForChild("playButton")
 local gameLoadProgressText = playScreenFrame:WaitForChild("gameLoadProgressText")
 local gameTitleText = playScreenFrame:WaitForChild("gameTitleText")
+
+-- Game Constants
+local MAX_ACCEL = 20
+local MAX_SPEED = 50
+local currentSpeed = 0
 
 -- Turn off player movement (More specifically mobile)
 PlayerModule:GetControls():Disable()
@@ -49,128 +55,46 @@ currentProgressFrame.Visible = false
 totalProgressFrame.Visible = false
 playButton.Visible = true
 
--- ============================================================
--- GAME START (called after play button is pressed)
--- ============================================================
+-- Function that Handles the Game Starting Logic. The core of the game
 local function startGame()
-	-- ==========================
-	-- SLIDER UI CREATION
-	-- ==========================
-	local screenGui = Instance.new("ScreenGui")
-	screenGui.Name = "SpeedSliderGui"
-	screenGui.ResetOnSpawn = false
-	screenGui.Parent = playerGui
+	-- Create UI via the modules I specified
+	local slider = uiCreation.createSpeedSlider(playerGui)
+	local velocityLabel, accelLabel = uiCreation.createVelAccelDisplay(playerGui)
 
-	-- Track (vertical bar on the left side)
-	local track = Instance.new("Frame")
-	track.Name = "Track"
-	track.AnchorPoint = Vector2.new(0, 0.5)
-	track.Position = UDim2.new(0, 40, 0.5, 0) -- left side, vertically centered
-	track.Size = UDim2.new(0, 10, 0.4, 0)
-	track.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-	track.BorderSizePixel = 0
-	track.Parent = screenGui
-
-	local trackCorner = Instance.new("UICorner")
-	trackCorner.CornerRadius = UDim.new(0, 5)
-	trackCorner.Parent = track
-
-	-- Fill bar (extends from center based on acceleration direction)
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.AnchorPoint = Vector2.new(0, 1)
-	fill.Position = UDim2.new(0, 0, 0.5, 0)
-	fill.Size = UDim2.new(1, 0, 0, 0)
-	fill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
-	fill.BorderSizePixel = 0
-	fill.Parent = track
-
-	local fillCorner = Instance.new("UICorner")
-	fillCorner.CornerRadius = UDim.new(0, 5)
-	fillCorner.Parent = fill
-
-	-- Knob (draggable handle)
-	local knob = Instance.new("Frame")
-	knob.Name = "Knob"
-	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	knob.Position = UDim2.new(0.5, 0, 0.5, 0) -- starts at center (0 acceleration)
-	knob.Size = UDim2.new(0, 30, 0, 30)
-	knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	knob.BorderSizePixel = 0
-	knob.Parent = track
-
-	local knobCorner = Instance.new("UICorner")
-	knobCorner.CornerRadius = UDim.new(1, 0)
-	knobCorner.Parent = knob
-
-	-- Center line (visual indicator for zero point)
-	local centerLine = Instance.new("Frame")
-	centerLine.Name = "CenterLine"
-	centerLine.AnchorPoint = Vector2.new(0.5, 0.5)
-	centerLine.Position = UDim2.new(0.5, 0, 0.5, 0)
-	centerLine.Size = UDim2.new(3, 0, 0, 2)
-	centerLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	centerLine.BorderSizePixel = 0
-	centerLine.Parent = track
-
-	-- Velocity display at top center
-	local velocityLabel = Instance.new("TextLabel")
-	velocityLabel.Name = "VelocityDisplay"
-	velocityLabel.AnchorPoint = Vector2.new(0.5, 0)
-	velocityLabel.Position = UDim2.new(0.5, 0, 0, 20)
-	velocityLabel.Size = UDim2.new(0, 200, 0, 40)
-	velocityLabel.BackgroundTransparency = 0.5
-	velocityLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	velocityLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-	velocityLabel.Font = Enum.Font.GothamBold
-	velocityLabel.TextSize = 20
-	velocityLabel.Text = "0.0 studs/s"
-	velocityLabel.Parent = screenGui
-
-	local velocityCorner = Instance.new("UICorner")
-	velocityCorner.CornerRadius = UDim.new(0, 8)
-	velocityCorner.Parent = velocityLabel
-
-	-- ==========================
-	-- SLIDER DRAG LOGIC
-	-- ==========================
+	-- Acceleration Slider Dragging Logic
 	local dragging = false
-	local accelValue = 0 -- -1 to 1 (center = 0)
+	local accelValue = 0
 
+    -- Functions that Handle the Slider Logic On The Different Inputs
 	local function updateSlider(inputY)
-		local trackAbsPos = track.AbsolutePosition.Y
-		local trackAbsSize = track.AbsoluteSize.Y
+		local trackAbsPos = slider.track.AbsolutePosition.Y
+		local trackAbsSize = slider.track.AbsoluteSize.Y
 
-		-- Map to -1 (top) to 1 (bottom), then invert so up = positive accel
 		local raw = math.clamp((inputY - trackAbsPos) / trackAbsSize, 0, 1)
-		accelValue = 1 - (raw * 2) -- top = 1, center = 0, bottom = -1
+		accelValue = 1 - (raw * 2)
 
-		-- Knob follows input position
-		knob.Position = UDim2.new(0.5, 0, raw, 0)
+		slider.knob.Position = UDim2.new(0.5, 0, raw, 0)
 
-		-- Fill extends from center toward the knob
 		if accelValue >= 0 then
-			-- Positive: fill grows upward from center
-			fill.AnchorPoint = Vector2.new(0, 1)
-			fill.Position = UDim2.new(0, 0, 0.5, 0)
-			fill.Size = UDim2.new(1, 0, 0.5 - raw, 0)
-			fill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+			slider.fill.AnchorPoint = Vector2.new(0, 1)
+			slider.fill.Position = UDim2.new(0, 0, 0.5, 0)
+			slider.fill.Size = UDim2.new(1, 0, 0.5 - raw, 0)
+			slider.fill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
 		else
-			-- Negative: fill grows downward from center
-			fill.AnchorPoint = Vector2.new(0, 0)
-			fill.Position = UDim2.new(0, 0, 0.5, 0)
-			fill.Size = UDim2.new(1, 0, raw - 0.5, 0)
-			fill.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+			slider.fill.AnchorPoint = Vector2.new(0, 0)
+			slider.fill.Position = UDim2.new(0, 0, 0.5, 0)
+			slider.fill.Size = UDim2.new(1, 0, raw - 0.5, 0)
+			slider.fill.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
 		end
 	end
 
-	knob.InputBegan:Connect(function(input)
+	slider.knob.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = true
 		end
 	end)
 
-	track.InputBegan:Connect(function(input)
+	slider.track.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = true
 			updateSlider(input.Position.Y)
@@ -189,22 +113,20 @@ local function startGame()
 		end
 	end)
 
-	-- ==========================
-	-- BALL MOVEMENT
-	-- ==========================
-	local MAX_ACCEL = 30 -- Acceleration rate in studs/s²
-	local MAX_SPEED = 50 -- Speed cap in studs/s
-	local currentSpeed = 0
-
+    -- Function To Setup the physics interaction using current Speed calculated via the slider accelValue changes
 	local function setupBallMovement(character)
+        -- Original Setup of the Body Velocity Instance. Body Velocity allows for gravity to act on you and since we don't change the y accel gravity is created
 		local hrp = character:WaitForChild("HumanoidRootPart")
 
+		local facingDir = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit -- No Y value for gravity
+
 		local bodyVel = Instance.new("BodyVelocity")
-		bodyVel.MaxForce = Vector3.new(10000, 0, 10000) -- Y = 0 means gravity is free
+		bodyVel.MaxForce = Vector3.new(10000, 0, 10000)
 		bodyVel.Velocity = Vector3.zero
 		bodyVel.P = 1250
 		bodyVel.Parent = hrp
 
+        -- This is where the real magic happens and the movement is being updated on every physics render
 		local moveConnection
 		moveConnection = RunService.Heartbeat:Connect(function(dt)
 			if not hrp or not hrp.Parent then
@@ -215,12 +137,10 @@ local function startGame()
 			currentSpeed = currentSpeed + (accelValue * MAX_ACCEL * dt)
 			currentSpeed = math.clamp(currentSpeed, -MAX_SPEED, MAX_SPEED)
 
-			local look = hrp.CFrame.LookVector
-			local flatDirection = Vector3.new(look.X, 0, look.Z).Unit
-
-			bodyVel.Velocity = flatDirection * currentSpeed
+			bodyVel.Velocity = facingDir * currentSpeed
 
 			velocityLabel.Text = string.format("%.1f studs/s", currentSpeed)
+			accelLabel.Text = string.format("%.1f studs/s²", accelValue * MAX_ACCEL)
 		end)
 	end
 
