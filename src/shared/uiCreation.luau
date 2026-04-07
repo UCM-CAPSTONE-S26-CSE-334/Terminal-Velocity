@@ -99,4 +99,31 @@ function uiCreation.createVelAccelDisplay(playerGui)
 	return velocityLabel, accelLabel
 end
 
+-- Creates the button that zero's the gyroscope
+function uiCreation.createZeroGyroscopeButton(playerGui)
+	local calibrateButton = Instance.new("TextButton")
+	calibrateButton.Name = "CalibrateButton"
+	calibrateButton.Size = UDim2.new(0, 120, 0, 50)
+	calibrateButton.Position = UDim2.new(1, -130, 0, 10)
+	calibrateButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	calibrateButton.BackgroundTransparency = 0.3
+	calibrateButton.Text = "Zero Gyro"
+	calibrateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	calibrateButton.TextScaled = true
+	calibrateButton.Font = Enum.Font.GothamBold
+	calibrateButton.BorderSizePixel = 0
+
+	local calibrateCorner = Instance.new("UICorner")
+	calibrateCorner.CornerRadius = UDim.new(0, 8)
+	calibrateCorner.Parent = calibrateButton
+
+	local calibrateGui = Instance.new("ScreenGui")
+	calibrateGui.Name = "CalibrateGui"
+	calibrateGui.ResetOnSpawn = false
+	calibrateGui.Parent = playerGui
+	calibrateButton.Parent = calibrateGui
+
+	return calibrateButton
+end
+
 return uiCreation

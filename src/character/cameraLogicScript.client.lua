@@ -8,28 +8,42 @@ local hrp = character:WaitForChild("HumanoidRootPart")
 
 -- Helper Function to Handle Camera Logic
 local function cameraControl()
-    camera.CameraType = Enum.CameraType.Scriptable
+	camera.CameraType = Enum.CameraType.Scriptable
 
-    -- Capture stable direction once, ignore HRP rotation from physics
-    local facingDir = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
-    local offset = Vector3.new(0, 10, 20)
-    local smoothedPos = hrp.Position
-    local connection
+	local offset = Vector3.new(0, 10, 20)
+	local smoothedPos = hrp.Position
+	local smoothedDir = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
+	local connection
 
-    -- Constantly Changing the Camera To Follow the Ball Smoothly
-    connection = RunService.RenderStepped:Connect(function(dt)
-        if not hrp or not hrp.Parent then
-            connection:Disconnect()
-            return
-        end
+	-- Constantly Changing the Camera To Follow the Ball Smoothly
+	connection = RunService.RenderStepped:Connect(function(dt)
+		if not hrp or not hrp.Parent then
+			connection:Disconnect()
+			return
+		end
 
-        -- Position camera behind using stable direction
-        local targetPos = hrp.Position - facingDir * offset.Z + Vector3.new(0, offset.Y, 0)
-        local smoothing = 1 - math.exp(-10 * dt)
-        smoothedPos = smoothedPos:Lerp(targetPos, smoothing)
+		-- Read the live facing direction from the HRP (kept in sync by BodyGyro)
+		local look = hrp.CFrame.LookVector
+		local targetDir = Vector3.new(look.X, 0, look.Z)
 
-        camera.CFrame = CFrame.new(smoothedPos, smoothedPos + facingDir)
-    end)
+		-- Guard against zero vector when character is pointing straight up/down
+		if targetDir.Magnitude > 0.01 then
+			targetDir = targetDir.Unit
+		else
+			targetDir = smoothedDir
+		end
+
+		-- Smooth the direction so the camera doesn't snap on sharp turns
+		local dirSmoothing = 1 - math.exp(-5 * dt)
+		smoothedDir = smoothedDir:Lerp(targetDir, dirSmoothing).Unit
+
+		-- Position camera behind using the smoothed direction
+		local targetPos = hrp.Position - smoothedDir * offset.Z + Vector3.new(0, offset.Y, 0)
+		local posSmoothing = 1 - math.exp(-10 * dt)
+		smoothedPos = smoothedPos:Lerp(targetPos, posSmoothing)
+
+		camera.CFrame = CFrame.new(smoothedPos, smoothedPos + smoothedDir)
+	end)
 end
 
 cameraControl()
