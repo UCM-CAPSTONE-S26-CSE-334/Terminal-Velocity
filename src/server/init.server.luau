@@ -1,6 +1,76 @@
--- Grab Game Services
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+-- Services
+local playerService = game:GetService("Players")
+local runService = game:GetService("RunService")
+local serverScriptService = game:GetService("ServerScriptService")
+local replicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Modules
+local profileStore = require(replicatedStorage.Shared.ProfileStore)
+local template =  require(replicatedStorage.Shared.template)
+local dataManager = require(replicatedStorage.Shared.dataManager)
+
+-- Events
+-- local updateGoldEvent = replicatedStorage.updateGoldEvent -- Example of an event
+
+-- Used to have two different data sets of live data and data on roblox studio
+local function getStoreName()
+	return runService:IsStudio() and "Test" or "Live"
+end
+
+-- Access Profile Store
+local playerStore = profileStore.New(getStoreName(), template)
+
+-- Add leaderstats and synchronize player data
+function initialize(player: Player, profile: typeof(playerStore:StartSessionAsync()))
+	
+	-- leaderstats
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	leaderstats.Parent = player
+
+	local level = Instance.new("IntValue")
+	level.Name = "level"
+	level.Value = profile.Data.level
+	level.Parent = leaderstats
+
+	-- Sync player data such as ui
+	--updateGoldEvent:FireClient(player, profile.Data.gold)
+	
+end
+
+function playerAdded(player: Player)
+	-- Start a new profile session, this is the key
+	local profile = playerStore:StartSessionAsync("Player " .. player.UserId, {
+		cancel = function()
+			return player.Parent ~= playerService
+		end,
+	})
+
+	-- Sanity Check to ensure profile exists
+	if profile ~= nil then
+
+		profile:AddUserId(player.UserId) -- GDPR Compliance
+		profile:Reconcile() -- Fill in missing data variables from template, template can change and be added and this will figure it out
+
+		-- Happens when player leaves or Joins a new server, aka session locking
+		profile.OnSessionEnd:Connect(function()
+			dataManager.Profiles[player] = nil
+			player:Kick("Data Error. Please Rejoin the Game")
+		end)
+
+		if player.Parent == playerService then
+			-- Access the Data by accessing the data manager
+			dataManager.Profiles[player] = profile
+			initialize(player, profile)
+		else
+			profile:EndSession()
+		end
+
+	else
+		-- Server Shuts Down while player is joining
+		player:Kick("Data Error. Please Rejoin the Game")
+	end
+end
 
 -- Helper function to turn the player into a ball when they load in
 local function turnPlayerIntoBall(player, character)
@@ -33,8 +103,8 @@ local function turnPlayerIntoBall(player, character)
 		end
 	end
 
-	-- Grab the playerBall from ReplicatedStorage
-	local ballPart = ReplicatedStorage:FindFirstChild("playerBall")
+	-- Grab the playerBall from replicatedStorage
+	local ballPart = replicatedStorage:FindFirstChild("playerBall")
 
 	-- Lower the character so the ball sits on the ground
 	local ballRadius = ballPart.Size.Y / 2
@@ -67,9 +137,23 @@ local function turnPlayerIntoBall(player, character)
 end
 
 -- General Server Setup
-Players.PlayerAdded:Connect(function(player)
+playerService.PlayerAdded:Connect(function(player)
+	playerAdded(player) -- Creates and Stores Profile
 	player.CharacterAdded:Connect(function(character)
 		-- Once The Character has been created go ahead and turn them into a ball
 		turnPlayerIntoBall(player, character)
 	end)
+end)
+
+-- Early Joiners, more so a studio thing
+for _, player in playerService:GetPlayers() do
+	task.spawn(playerAdded, player)
+end
+
+-- For players leaving
+playerService.PlayerRemoving:Connect(function(player)
+	local profile = dataManager.Profiles[player]
+	if not profile then return end
+	profile:EndSession()
+	dataManager.Profiles[player] = nil
 end)
