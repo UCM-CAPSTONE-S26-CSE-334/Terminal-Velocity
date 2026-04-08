@@ -25,6 +25,7 @@ local playButton = playScreenFrame:WaitForChild("playButton")
 local gameLoadProgressText = playScreenFrame:WaitForChild("gameLoadProgressText")
 local gameTitleText = playScreenFrame:WaitForChild("gameTitleText")
 
+--
 -- Turn off player movement (specifically mobile)
 PlayerModule:GetControls():Disable()
 playScreenGui.Enabled = true
