@@ -13,6 +13,8 @@ local uiCreation = require(Shared:WaitForChild("uiCreation"))
 local gyroscope = require(Shared:WaitForChild("gyroscope"))
 local sliderInput = require(Shared:WaitForChild("sliderInput"))
 local ballMovement = require(Shared:WaitForChild("ballMovement"))
+local levelData = require(Shared:WaitForChild("levelData"))
+local levelUiDisplay = require(Shared:WaitForChild("levelUiDisplay"))
 
 -- Grab UI elements that I made manually
 local playScreenGui = playerGui:WaitForChild("playScreenGui")
@@ -51,9 +53,14 @@ currentProgressFrame.Visible = false
 totalProgressFrame.Visible = false
 playButton.Visible = true
 
--- GAME START
-local function startGame()
-	-- Create all UI
+-- Constants
+local ANSWER_TOLERANCE = 0.3
+
+-- Called after the player answers the level correctly
+local function beginLevel1()
+	-- TODO: set up level 1 gameplay here
+    -- Temporarily will just allow for the freeplay gameplay to occur
+    -- Create all UI
 	local slider = uiCreation.createSpeedSlider(playerGui)
 	local velocityLabel, accelLabel = uiCreation.createVelAccelDisplay(playerGui)
 	local calibrateButton = uiCreation.createZeroGyroscopeButton(playerGui)
@@ -85,6 +92,24 @@ local function startGame()
 		onCharacter(player.Character)
 	end
 	player.CharacterAdded:Connect(onCharacter)
+end
+
+-- GAME START: show the level prompt first, game UI comes after
+local function startGame()
+	local level = levelData[1]
+	local prompt
+
+	prompt = levelUiDisplay.createLevelPrompt(playerGui, level, function(answer)
+		if math.abs(answer - level.correctAnswer) <= ANSWER_TOLERANCE then
+			prompt.showFeedback("Correct!", Color3.fromRGB(80, 255, 80))
+			task.delay(1.5, function()
+				prompt.destroy()
+				beginLevel1()
+			end)
+		else
+			prompt.showFeedback("Incorrect, try again!", Color3.fromRGB(255, 80, 80))
+		end
+	end)
 end
 
 -- PLAY BUTTON (mobile + gyroscope gate)

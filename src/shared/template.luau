@@ -1,6 +1,7 @@
 -- Make Sure Your Player Starts off with these stats if no data
 return {
-	level = 1,
+	highestLevel = 1,
+	currentLevel = 1,
 }
 
 

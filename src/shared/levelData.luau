@@ -1,0 +1,27 @@
+-- Basically a JSON-like database holding the level information
+return {
+	[1] = {
+		title = "Level 1 - Kinematics",
+		text = "You are a ball trying to learn physics by interacting with the real world. If you are moving at 20 studs per second (At t = 0) with an acceleration of 5 studs / second ^2 how long will it take you to travel 200 studs forward?",
+		correctAnswer = 5.8,
+		imageBool = false,
+	},
+	[2] = {
+		title = "Level 2 - Kinematics",
+		text = "You are a ball about to fall off a cliff going at 50 studs / second with 0 acceleration. You are 100 studs above the ground and gravity is 70 studs / second^2. How much horizontal distance will you travel before touching the ground?",
+		correctAnswer = 84.5,
+		imageBool = false,
+	},
+	[3] = {
+		title = "Level 3 - Kinematics",
+		text = "You are a ball about to fall off a cliff going at 70 studs / second with 0 acceleration. You are 200 studs off the ground and gravity is 30 studs / second ^2. How much time before you reach the ground?",
+		correctAnswer = 3.65,
+		imageBool = false,
+	},
+	[4] = {
+		title = "Freeplay Level 4",
+		text = "You are about to enter a race track, this race is very simple and you only need to clear a couple of ramps to beat it.",
+		correctAnswer = 0,
+		imageBool = false,
+	},
+}
