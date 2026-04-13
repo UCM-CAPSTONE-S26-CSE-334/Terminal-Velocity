@@ -13,15 +13,15 @@ return {
 		imageBool = false,
 	},
 	[3] = {
-		title = "Level 3 - Kinematics",
-		text = "You are a ball about to fall off a cliff going at 70 studs / second with 0 acceleration. You are 200 studs off the ground and gravity is 30 studs / second ^2. How much time before you reach the ground?",
-		correctAnswer = 3.65,
+		title = "Freeplay Level 3",
+		text = "You are about to enter a race track, this race is very simple and you only need to clear a couple of ramps to beat it. Please press 0 if you understand",
+		correctAnswer = 0,
 		imageBool = false,
 	},
 	[4] = {
-		title = "Freeplay Level 4",
-		text = "You are about to enter a race track, this race is very simple and you only need to clear a couple of ramps to beat it.",
-		correctAnswer = 0,
+		title = "Level 4 - Kinematics",
+		text = "You are a ball about to fall off a cliff going at 70 studs / second with 0 acceleration. You are 200 studs off the ground and gravity is 30 studs / second ^2. How much time before you reach the ground?",
+		correctAnswer = 3.65,
 		imageBool = false,
 	},
 }

@@ -30,7 +30,7 @@ function initialize(player: Player, profile: typeof(playerStore:StartSessionAsyn
 
 	local level = Instance.new("IntValue")
 	level.Name = "level"
-	level.Value = profile.Data.level
+	level.Value = 1 --profile.Data.level
 	level.Parent = leaderstats
 
 	-- Sync player data such as ui
