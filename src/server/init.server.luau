@@ -3,6 +3,7 @@ local playerService = game:GetService("Players")
 local runService = game:GetService("RunService")
 local serverScriptService = game:GetService("ServerScriptService")
 local replicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
 
 -- Modules
 local profileStore = require(replicatedStorage.Shared.ProfileStore)
@@ -134,6 +135,25 @@ local function turnPlayerIntoBall(player, character)
 			child:Destroy()
 		end
 	end)
+end
+
+-- AI Help RemoteFunction
+local SERVER_URL = "https://s26-cse-334-1.onrender.com"
+
+local getAIHelp = Instance.new("RemoteFunction")
+getAIHelp.Name = "GetAIHelp"
+getAIHelp.Parent = replicatedStorage
+
+getAIHelp.OnServerInvoke = function(_player, levelId, promptId)
+	local url = SERVER_URL .. "/api/aiHelper/" .. tostring(levelId) .. "/" .. tostring(promptId)
+	local success, result = pcall(function()
+		return HttpService:GetAsync(url)
+	end)
+	if not success then
+		return "Error: Could not reach the AI server. Make sure the server is running."
+	end
+	local decoded = HttpService:JSONDecode(result)
+	return decoded.response or "Error: Unexpected response from server."
 end
 
 -- General Server Setup
