@@ -2,9 +2,18 @@ import express from 'express'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
+import rateLimit from 'express-rate-limit'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const levelData = JSON.parse(readFileSync(join(__dirname, './levelData.json'), 'utf-8'))
+
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests from this IP. Please wait a minute and try again.' }
+})
 
 export function createApp(openai) {
   const app = express()
@@ -15,7 +24,7 @@ export function createApp(openai) {
 
   // GET /api/aiHelper/:levelId/:promptId
   // promptId 0 = minor hints + equations (no values), promptId 1 = full step-by-step with different numbers
-  app.get('/api/aiHelper/:levelId/:promptId', async (req, res) => {
+  app.get('/api/aiHelper/:levelId/:promptId', aiLimiter, async (req, res) => {
     const { levelId, promptId } = req.params
 
     const level = levelData[levelId]
