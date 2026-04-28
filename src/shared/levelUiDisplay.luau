@@ -6,6 +6,12 @@ local levelUiDisplay = {}
 -- levelInfo: a table with { title, text, correctAnswer, imageBool }
 -- onSubmit: callback function that receives the player's typed answer as a number
 function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
+	local BG_CARD  = Color3.fromRGB(16, 18, 28)
+	local BG_INPUT = Color3.fromRGB(22, 25, 38)
+	local TEXT_HI  = Color3.fromRGB(235, 235, 245)
+	local TEXT_MID = Color3.fromRGB(160, 162, 185)
+	local BLUE     = Color3.fromRGB(59, 130, 246)
+
 	-- ScreenGui
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "LevelPromptGui"
@@ -20,7 +26,7 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	overlay.Name = "Overlay"
 	overlay.Size = UDim2.new(1, 0, 1, 0)
 	overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	overlay.BackgroundTransparency = 0.4
+	overlay.BackgroundTransparency = 0.5
 	overlay.BorderSizePixel = 0
 	overlay.Parent = screenGui
 
@@ -30,8 +36,8 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.Position = UDim2.new(0.5, 0, 0.5, 0)
 	card.Size = UDim2.new(0.7, 0, 0.6, 0)
-	card.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-	card.BackgroundTransparency = 0.05
+	card.BackgroundColor3 = BG_CARD
+	card.BackgroundTransparency = 0.03
 	card.BorderSizePixel = 0
 	card.ZIndex = 2
 	card.Parent = screenGui
@@ -39,6 +45,12 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	local cardCorner = Instance.new("UICorner")
 	cardCorner.CornerRadius = UDim.new(0, 12)
 	cardCorner.Parent = card
+
+	local cardStroke = Instance.new("UIStroke")
+	cardStroke.Color = Color3.fromRGB(255, 255, 255)
+	cardStroke.Thickness = 1
+	cardStroke.Transparency = 0.88
+	cardStroke.Parent = card
 
 	-- Title (top-center of card)
 	local titleLabel = Instance.new("TextLabel")
@@ -48,11 +60,21 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	titleLabel.Size = UDim2.new(0.9, 0, 0, 40)
 	titleLabel.BackgroundTransparency = 1
 	titleLabel.Text = levelInfo.title
-	titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	titleLabel.TextColor3 = TEXT_HI
 	titleLabel.Font = Enum.Font.GothamBold
 	titleLabel.TextSize = 22
 	titleLabel.TextWrapped = true
 	titleLabel.Parent = card
+
+	-- Thin separator below title
+	local titleSep = Instance.new("Frame")
+	titleSep.AnchorPoint = Vector2.new(0.5, 0)
+	titleSep.Position = UDim2.new(0.5, 0, 0, 66)
+	titleSep.Size = UDim2.new(0.88, 0, 0, 1)
+	titleSep.BackgroundColor3 = Color3.fromRGB(48, 52, 75)
+	titleSep.BorderSizePixel = 0
+	titleSep.ZIndex = 3
+	titleSep.Parent = card
 
 	-- Description text (middle of card)
 	local descLabel = Instance.new("TextLabel")
@@ -62,7 +84,7 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	descLabel.Size = UDim2.new(0.85, 0, 0.45, 0)
 	descLabel.BackgroundTransparency = 1
 	descLabel.Text = levelInfo.text
-	descLabel.TextColor3 = Color3.fromRGB(210, 210, 210)
+	descLabel.TextColor3 = TEXT_MID
 	descLabel.Font = Enum.Font.Gotham
 	descLabel.TextSize = 16
 	descLabel.TextWrapped = true
@@ -84,12 +106,12 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	inputBox.AnchorPoint = Vector2.new(0, 0.5)
 	inputBox.Position = UDim2.new(0, 0, 0.5, 0)
 	inputBox.Size = UDim2.new(0.7, -10, 1, 0)
-	inputBox.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
+	inputBox.BackgroundColor3 = BG_INPUT
 	inputBox.BorderSizePixel = 0
 	inputBox.Text = ""
 	inputBox.PlaceholderText = "Type your answer..."
-	inputBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 130)
-	inputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+	inputBox.PlaceholderColor3 = Color3.fromRGB(85, 88, 115)
+	inputBox.TextColor3 = TEXT_HI
 	inputBox.Font = Enum.Font.Gotham
 	inputBox.TextSize = 16
 	inputBox.ClearTextOnFocus = false
@@ -98,6 +120,12 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	local inputCorner = Instance.new("UICorner")
 	inputCorner.CornerRadius = UDim.new(0, 8)
 	inputCorner.Parent = inputBox
+
+	local inputStroke = Instance.new("UIStroke")
+	inputStroke.Color = BLUE
+	inputStroke.Thickness = 1
+	inputStroke.Transparency = 0.5
+	inputStroke.Parent = inputBox
 
 	local inputPadding = Instance.new("UIPadding")
 	inputPadding.PaddingLeft = UDim.new(0, 12)
@@ -110,12 +138,13 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	submitButton.AnchorPoint = Vector2.new(1, 0.5)
 	submitButton.Position = UDim2.new(1, 0, 0.5, 0)
 	submitButton.Size = UDim2.new(0.3, 0, 1, 0)
-	submitButton.BackgroundColor3 = Color3.fromRGB(0, 140, 255)
+	submitButton.BackgroundColor3 = BLUE
 	submitButton.BorderSizePixel = 0
 	submitButton.Text = "Submit"
 	submitButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 	submitButton.Font = Enum.Font.GothamBold
 	submitButton.TextSize = 16
+	submitButton.AutoButtonColor = true
 	submitButton.Parent = bottomContainer
 
 	local submitCorner = Instance.new("UICorner")
@@ -130,7 +159,7 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 	feedbackLabel.Size = UDim2.new(0.85, 0, 0, 30)
 	feedbackLabel.BackgroundTransparency = 1
 	feedbackLabel.Text = ""
-	feedbackLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	feedbackLabel.TextColor3 = TEXT_HI
 	feedbackLabel.Font = Enum.Font.GothamBold
 	feedbackLabel.TextSize = 16
 	feedbackLabel.Parent = card
@@ -140,7 +169,7 @@ function levelUiDisplay.createLevelPrompt(playerGui, levelInfo, onSubmit)
 		local answer = tonumber(inputBox.Text)
 		if answer == nil then
 			feedbackLabel.Text = "Please enter a number"
-			feedbackLabel.TextColor3 = Color3.fromRGB(255, 200, 80)
+			feedbackLabel.TextColor3 = Color3.fromRGB(251, 191, 36)
 			return
 		end
 

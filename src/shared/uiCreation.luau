@@ -12,7 +12,7 @@ function uiCreation.createSpeedSlider(playerGui)
 	track.AnchorPoint = Vector2.new(0, 0.5)
 	track.Position = UDim2.new(0, 40, 0.5, 0)
 	track.Size = UDim2.new(0, 30, 0.8, 0)
-	track.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	track.BackgroundColor3 = Color3.fromRGB(22, 25, 38)
 	track.BorderSizePixel = 0
 	track.Parent = screenGui
 
@@ -20,12 +20,18 @@ function uiCreation.createSpeedSlider(playerGui)
 	trackCorner.CornerRadius = UDim.new(0, 5)
 	trackCorner.Parent = track
 
+	local trackStroke = Instance.new("UIStroke")
+	trackStroke.Color = Color3.fromRGB(255, 255, 255)
+	trackStroke.Thickness = 1
+	trackStroke.Transparency = 0.88
+	trackStroke.Parent = track
+
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.AnchorPoint = Vector2.new(0, 1)
 	fill.Position = UDim2.new(0, 0, 0.5, 0)
 	fill.Size = UDim2.new(1, 0, 0, 0)
-	fill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+	fill.BackgroundColor3 = Color3.fromRGB(59, 130, 246)
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 
@@ -38,13 +44,19 @@ function uiCreation.createSpeedSlider(playerGui)
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
 	knob.Position = UDim2.new(0.5, 0, 0.5, 0)
 	knob.Size = UDim2.new(0, 36, 0, 20)
-	knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	knob.BackgroundColor3 = Color3.fromRGB(228, 232, 248)
 	knob.BorderSizePixel = 0
 	knob.Parent = track
 
 	local knobCorner = Instance.new("UICorner")
 	knobCorner.CornerRadius = UDim.new(0, 4)
 	knobCorner.Parent = knob
+
+	local knobStroke = Instance.new("UIStroke")
+	knobStroke.Color = Color3.fromRGB(59, 130, 246)
+	knobStroke.Thickness = 1.5
+	knobStroke.Transparency = 0.4
+	knobStroke.Parent = knob
 
 	return {
 		screenGui = screenGui,
@@ -56,6 +68,11 @@ end
 
 -- Builds the velocity and acceleration UI displays
 function uiCreation.createVelAccelDisplay(playerGui)
+	local BG      = Color3.fromRGB(16, 18, 28)
+	local AMBER   = Color3.fromRGB(245, 158, 11)
+	local TEXT_HI = Color3.fromRGB(235, 235, 245)
+	local TEXT_MID = Color3.fromRGB(155, 157, 178)
+
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "VelAccelGui"
 	screenGui.ResetOnSpawn = false
@@ -68,9 +85,9 @@ function uiCreation.createVelAccelDisplay(playerGui)
 	velocityLabel.AnchorPoint = Vector2.new(0.5, 0)
 	velocityLabel.Position = UDim2.new(0.5, 0, 0, 20)
 	velocityLabel.Size = UDim2.new(0, 200, 0, 40)
-	velocityLabel.BackgroundTransparency = 0.5
-	velocityLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	velocityLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	velocityLabel.BackgroundTransparency = 0.08
+	velocityLabel.BackgroundColor3 = BG
+	velocityLabel.TextColor3 = TEXT_HI
 	velocityLabel.Font = Enum.Font.GothamBold
 	velocityLabel.TextSize = 20
 	velocityLabel.Text = "0.0 studs/s"
@@ -80,14 +97,25 @@ function uiCreation.createVelAccelDisplay(playerGui)
 	velocityCorner.CornerRadius = UDim.new(0, 8)
 	velocityCorner.Parent = velocityLabel
 
+	local velocityStroke = Instance.new("UIStroke")
+	velocityStroke.Color = AMBER
+	velocityStroke.Thickness = 1
+	velocityStroke.Transparency = 0.5
+	velocityStroke.Parent = velocityLabel
+
+	local velocityPadding = Instance.new("UIPadding")
+	velocityPadding.PaddingLeft = UDim.new(0, 12)
+	velocityPadding.PaddingRight = UDim.new(0, 12)
+	velocityPadding.Parent = velocityLabel
+
 	local accelLabel = Instance.new("TextLabel")
 	accelLabel.Name = "AccelDisplay"
 	accelLabel.AnchorPoint = Vector2.new(0.5, 0)
 	accelLabel.Position = UDim2.new(0.5, 0, 0, 68)
 	accelLabel.Size = UDim2.new(0, 200, 0, 30)
-	accelLabel.BackgroundTransparency = 0.5
-	accelLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	accelLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+	accelLabel.BackgroundTransparency = 0.08
+	accelLabel.BackgroundColor3 = BG
+	accelLabel.TextColor3 = TEXT_MID
 	accelLabel.Font = Enum.Font.Gotham
 	accelLabel.TextSize = 16
 	accelLabel.Text = "0.0 studs/s²"
@@ -96,6 +124,17 @@ function uiCreation.createVelAccelDisplay(playerGui)
 	local accelCorner = Instance.new("UICorner")
 	accelCorner.CornerRadius = UDim.new(0, 8)
 	accelCorner.Parent = accelLabel
+
+	local accelStroke = Instance.new("UIStroke")
+	accelStroke.Color = AMBER
+	accelStroke.Thickness = 1
+	accelStroke.Transparency = 0.65
+	accelStroke.Parent = accelLabel
+
+	local accelPadding = Instance.new("UIPadding")
+	accelPadding.PaddingLeft = UDim.new(0, 12)
+	accelPadding.PaddingRight = UDim.new(0, 12)
+	accelPadding.Parent = accelLabel
 
 	return velocityLabel, accelLabel
 end
@@ -106,17 +145,24 @@ function uiCreation.createZeroGyroscopeButton(playerGui)
 	calibrateButton.Name = "CalibrateButton"
 	calibrateButton.Size = UDim2.new(0, 120, 0, 50)
 	calibrateButton.Position = UDim2.new(1, -130, 1, -60)
-	calibrateButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-	calibrateButton.BackgroundTransparency = 0.3
+	calibrateButton.BackgroundColor3 = Color3.fromRGB(22, 25, 38)
+	calibrateButton.BackgroundTransparency = 0.05
 	calibrateButton.Text = "Zero Gyro"
-	calibrateButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	calibrateButton.TextColor3 = Color3.fromRGB(200, 202, 222)
 	calibrateButton.TextScaled = true
 	calibrateButton.Font = Enum.Font.GothamBold
 	calibrateButton.BorderSizePixel = 0
+	calibrateButton.AutoButtonColor = true
 
 	local calibrateCorner = Instance.new("UICorner")
 	calibrateCorner.CornerRadius = UDim.new(0, 8)
 	calibrateCorner.Parent = calibrateButton
+
+	local calibrateStroke = Instance.new("UIStroke")
+	calibrateStroke.Color = Color3.fromRGB(255, 255, 255)
+	calibrateStroke.Thickness = 1
+	calibrateStroke.Transparency = 0.82
+	calibrateStroke.Parent = calibrateButton
 
 	local calibrateGui = Instance.new("ScreenGui")
 	calibrateGui.Name = "CalibrateGui"
@@ -148,9 +194,9 @@ function uiCreation.createForceVisualizer(playerGui)
 	-- Y: straight up
 	-- Z: lower-left at 150° from horizontal
 	local axisInfo = {
-		{ name = "X", angle = 30, color = Color3.fromRGB(255, 80, 80) },
-		{ name = "Y", angle = -90, color = Color3.fromRGB(80, 255, 80) },
-		{ name = "Z", angle = 150, color = Color3.fromRGB(80, 160, 255) },
+		{ name = "X", angle = 30,  color = Color3.fromRGB(248, 113, 113) },
+		{ name = "Y", angle = -90, color = Color3.fromRGB(74, 222, 128) },
+		{ name = "Z", angle = 150, color = Color3.fromRGB(96, 165, 250) },
 	}
 
 	local function dirVec(angleDeg)
@@ -168,8 +214,8 @@ function uiCreation.createForceVisualizer(playerGui)
 	container.AnchorPoint = Vector2.new(1, 0)
 	container.Position = UDim2.new(1, -10, 0, 10)
 	container.Size = UDim2.new(0, SIZE, 0, SIZE + 52)
-	container.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-	container.BackgroundTransparency = 0.2
+	container.BackgroundColor3 = Color3.fromRGB(12, 14, 20)
+	container.BackgroundTransparency = 0.08
 	container.BorderSizePixel = 0
 	container.Parent = screenGui
 
@@ -177,15 +223,21 @@ function uiCreation.createForceVisualizer(playerGui)
 	containerCorner.CornerRadius = UDim.new(0, 10)
 	containerCorner.Parent = container
 
+	local containerStroke = Instance.new("UIStroke")
+	containerStroke.Color = Color3.fromRGB(255, 255, 255)
+	containerStroke.Thickness = 1
+	containerStroke.Transparency = 0.9
+	containerStroke.Parent = container
+
 	-- Title
 	local title = Instance.new("TextLabel")
 	title.Size = UDim2.new(1, 0, 0, 18)
 	title.Position = UDim2.new(0, 0, 0, 4)
 	title.BackgroundTransparency = 1
-	title.Text = "Forces"
-	title.TextColor3 = Color3.fromRGB(220, 220, 220)
+	title.Text = "FORCES"
+	title.TextColor3 = Color3.fromRGB(85, 90, 125)
 	title.Font = Enum.Font.GothamBold
-	title.TextSize = 12
+	title.TextSize = 11
 	title.Parent = container
 
 	-- Helper: create a thin line frame from a point at an angle
@@ -202,18 +254,18 @@ function uiCreation.createForceVisualizer(playerGui)
 		return line
 	end
 
-	local gridColor = Color3.fromRGB(100, 100, 100)
+	local gridColor = Color3.fromRGB(40, 45, 68)
 
 	-- Floor grid (XZ plane)
 	for i = 0, GRID_COUNT do
 		local frac = i / GRID_COUNT
 		local sx = ORIGIN_X + zDx * AXIS_LEN * frac
 		local sy = ORIGIN_Y + zDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, 30, 1, gridColor, 0.7)
+		makeLine(sx, sy, AXIS_LEN, 30, 1, gridColor, 0.5)
 
 		sx = ORIGIN_X + xDx * AXIS_LEN * frac
 		sy = ORIGIN_Y + xDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, 150, 1, gridColor, 0.7)
+		makeLine(sx, sy, AXIS_LEN, 150, 1, gridColor, 0.5)
 	end
 
 	-- Back wall grid (YX plane)
@@ -221,11 +273,11 @@ function uiCreation.createForceVisualizer(playerGui)
 		local frac = i / GRID_COUNT
 		local sx = ORIGIN_X + xDx * AXIS_LEN * frac
 		local sy = ORIGIN_Y + xDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, -90, 1, gridColor, 0.8)
+		makeLine(sx, sy, AXIS_LEN, -90, 1, gridColor, 0.6)
 
 		sx = ORIGIN_X + yDx * AXIS_LEN * frac
 		sy = ORIGIN_Y + yDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, 30, 1, gridColor, 0.8)
+		makeLine(sx, sy, AXIS_LEN, 30, 1, gridColor, 0.6)
 	end
 
 	-- Side wall grid (YZ plane)
@@ -233,16 +285,16 @@ function uiCreation.createForceVisualizer(playerGui)
 		local frac = i / GRID_COUNT
 		local sx = ORIGIN_X + zDx * AXIS_LEN * frac
 		local sy = ORIGIN_Y + zDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, -90, 1, gridColor, 0.85)
+		makeLine(sx, sy, AXIS_LEN, -90, 1, gridColor, 0.65)
 
 		sx = ORIGIN_X + yDx * AXIS_LEN * frac
 		sy = ORIGIN_Y + yDy * AXIS_LEN * frac
-		makeLine(sx, sy, AXIS_LEN, 150, 1, gridColor, 0.85)
+		makeLine(sx, sy, AXIS_LEN, 150, 1, gridColor, 0.65)
 	end
 
 	-- Colored axis lines (on top of grid)
 	for _, info in ipairs(axisInfo) do
-		makeLine(ORIGIN_X, ORIGIN_Y, AXIS_LEN, info.angle, 2, info.color, 0.3)
+		makeLine(ORIGIN_X, ORIGIN_Y, AXIS_LEN, info.angle, 2, info.color, 0.25)
 	end
 
 	-- Origin dot
@@ -329,7 +381,7 @@ function uiCreation.createForceVisualizer(playerGui)
 		valueLabel.Position = UDim2.new(0, readoutX, 0, readoutY + 18)
 		valueLabel.BackgroundTransparency = 1
 		valueLabel.Text = "0.0"
-		valueLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+		valueLabel.TextColor3 = Color3.fromRGB(140, 142, 165)
 		valueLabel.Font = Enum.Font.Gotham
 		valueLabel.TextSize = 10
 		valueLabel.TextXAlignment = Enum.TextXAlignment.Left

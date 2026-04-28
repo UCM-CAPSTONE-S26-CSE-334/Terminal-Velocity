@@ -14,7 +14,7 @@ return {
 	},
 	[3] = {
 		title = "Freeplay Level 3",
-		text = "You are about to enter a race track, this race is very simple and you only need to clear a couple of ramps to beat it. Please press 0 if you understand",
+		text = "You have completed all the currently available levels. You will now enter freeplay mode where you will be able to explore various obstacles while controlling your speed with a slider and rotation via a gyroscope. You cannot complete this level so feel free to leave when you are satisfied. Please submit 0 as your answer if you understand",
 		correctAnswer = 0,
 		imageBool = false,
 	},
