@@ -1,0 +1,11 @@
+# Project place file
+/RobloxPhysicsBallGame.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+
+node_modules
+.env

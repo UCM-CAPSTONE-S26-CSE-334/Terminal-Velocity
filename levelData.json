@@ -1,0 +1,38 @@
+{
+  "1": {
+    "title": "Level 1 - Kinematics",
+    "text": "You are a ball trying to learn physics by interacting with the real world. If you are moving at 20 studs per second (At t = 0) with an acceleration of 5 studs / second^2 how long will it take you to travel 200 studs forward?",
+    "correctAnswer": 5.8,
+    "equations": ["d = v0*t + (1/2)*a*t^2"],
+    "problemType": "kinematics_displacement_time",
+    "knownValues": { "v0": 20, "a": 5, "d": 200 },
+    "solveFor": "t"
+  },
+  "2": {
+    "title": "Level 2 - Kinematics",
+    "text": "You are a ball about to fall off a cliff going at 50 studs / second with 0 acceleration. You are 100 studs above the ground and gravity is 70 studs / second^2. How much horizontal distance will you travel before touching the ground?",
+    "correctAnswer": 84.5,
+    "equations": ["h = (1/2)*g*t^2", "x = vx * t"],
+    "problemType": "projectile_motion_horizontal_range",
+    "knownValues": { "vx": 50, "h": 100, "g": 70 },
+    "solveFor": "x"
+  },
+  "3": {
+    "title": "Freeplay Level 3",
+    "text": "You are about to enter a race track, this race is very simple and you only need to clear a couple of ramps to beat it. Please press 0 if you understand",
+    "correctAnswer": 0,
+    "equations": [],
+    "problemType": "freeplay",
+    "knownValues": {},
+    "solveFor": null
+  },
+  "4": {
+    "title": "Level 4 - Kinematics",
+    "text": "You are a ball about to fall off a cliff going at 70 studs / second with 0 acceleration. You are 200 studs off the ground and gravity is 30 studs / second^2. How much time before you reach the ground?",
+    "correctAnswer": 3.65,
+    "equations": ["h = (1/2)*g*t^2"],
+    "problemType": "free_fall_time",
+    "knownValues": { "vx": 70, "h": 200, "g": 30 },
+    "solveFor": "t"
+  }
+}
